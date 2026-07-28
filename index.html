@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瞬間英作文トレーニング</title>
+  <style>
+    /* 全体のレイアウト */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      max-width: 560px;
+      width: 100%;
+      padding: 40px 32px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    /* 問題表示エリア */
+    .question-area {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .japanese {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: #222;
+    }
+
+    /* 模範解答エリア（最初は非表示） */
+    .answer-area {
+      display: none;
+      background: #f8f9ff;
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .answer-area.visible {
+      display: block;
+    }
+
+    .english {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #333;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .source {
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    /* ボタン共通スタイル */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      font-family: inherit;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #48bb78;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #fc8181;
+      color: #fff;
+    }
+
+    .btn-retry {
+      background: #667eea;
+      color: #fff;
+      width: 100%;
+    }
+
+    /* 自己評価ボタン（横並び） */
+    .self-eval {
+      display: none;
+      gap: 12px;
+    }
+
+    .self-eval.visible {
+      display: flex;
+    }
+
+    .self-eval button {
+      flex: 1;
+    }
+
+    /* 結果画面 */
+    .result-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .result-screen.visible {
+      display: block;
+    }
+
+    .result-screen h2 {
+      font-size: 1.25rem;
+      color: #667eea;
+      margin-bottom: 16px;
+    }
+
+    .score {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .score-label {
+      font-size: 1rem;
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    /* 問題画面（結果表示時は非表示） */
+    .quiz-screen.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 問題画面 -->
+    <div class="quiz-screen" id="quizScreen">
+      <h1>瞬間英作文トレーニング</h1>
+      <p class="progress" id="progress">問題 1 / 5</p>
+
+      <div class="question-area">
+        <p class="label">日本語</p>
+        <p class="japanese" id="japaneseText"></p>
+      </div>
+
+      <div class="answer-area" id="answerArea">
+        <p class="label">模範解答</p>
+        <p class="english" id="englishText"></p>
+        <p class="source" id="sourceText"></p>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="showAnswerBtn">解答を見る</button>
+        <div class="self-eval" id="selfEval">
+          <button class="btn-success" id="gotItBtn">できた</button>
+          <button class="btn-danger" id="notGotItBtn">できなかった</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="result-screen" id="resultScreen">
+      <h2>トレーニング完了！</h2>
+      <p class="score" id="scoreText">0 / 5</p>
+      <p class="score-label" id="scoreLabel"></p>
+      <button class="btn-retry" id="retryBtn">もう一度挑戦</button>
+    </div>
+  </div>
+
+  <script>
+    // ========================================
+    // 問題データ（ここを編集して問題を差し替え）
+    // ========================================
+    const QUESTIONS = [
+      {
+        japanese: "おはようございます。",
+        english: "Good morning.",
+        source: "日常会話"
+      },
+      {
+        japanese: "ありがとうございます。",
+        english: "Thank you very much.",
+        source: "日常会話"
+      },
+      {
+        japanese: "今日はいい天気ですね。",
+        english: "It's a nice day today, isn't it?",
+        source: "日常会話"
+      },
+      {
+        japanese: "駅はどこですか。",
+        english: "Where is the station?",
+        source: "旅行・道案内"
+      },
+      {
+        japanese: "私は毎日英語を勉強しています。",
+        english: "I study English every day.",
+        source: "自己紹介"
+      }
+    ];
+
+    // ========================================
+    // アプリの状態管理
+    // ========================================
+    let currentIndex = 0;   // 現在の問題番号（0始まり）
+    let correctCount = 0;   // 「できた」の数
+
+    // DOM要素の取得
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const progress = document.getElementById("progress");
+    const japaneseText = document.getElementById("japaneseText");
+    const answerArea = document.getElementById("answerArea");
+    const englishText = document.getElementById("englishText");
+    const sourceText = document.getElementById("sourceText");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const selfEval = document.getElementById("selfEval");
+    const gotItBtn = document.getElementById("gotItBtn");
+    const notGotItBtn = document.getElementById("notGotItBtn");
+    const scoreText = document.getElementById("scoreText");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const retryBtn = document.getElementById("retryBtn");
+
+    // 現在の問題を画面に表示する
+    function showQuestion() {
+      const q = QUESTIONS[currentIndex];
+      progress.textContent = `問題 ${currentIndex + 1} / ${QUESTIONS.length}`;
+      japaneseText.textContent = q.japanese;
+
+      // 解答エリアと自己評価ボタンをリセット
+      answerArea.classList.remove("visible");
+      selfEval.classList.remove("visible");
+      showAnswerBtn.style.display = "block";
+    }
+
+    // 「解答を見る」ボタンの処理
+    showAnswerBtn.addEventListener("click", () => {
+      const q = QUESTIONS[currentIndex];
+      englishText.textContent = q.english;
+      sourceText.textContent = `出典: ${q.source}`;
+
+      answerArea.classList.add("visible");
+      showAnswerBtn.style.display = "none";
+      selfEval.classList.add("visible");
+    });
+
+    // 次の問題へ進む（できた / できなかった 共通）
+    function goToNext(isCorrect) {
+      if (isCorrect) {
+        correctCount++;
+      }
+
+      currentIndex++;
+
+      if (currentIndex >= QUESTIONS.length) {
+        // 全問終了 → 結果画面を表示
+        showResult();
+      } else {
+        showQuestion();
+      }
+    }
+
+    gotItBtn.addEventListener("click", () => goToNext(true));
+    notGotItBtn.addEventListener("click", () => goToNext(false));
+
+    // 結果画面を表示する
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("visible");
+
+      const total = QUESTIONS.length;
+      scoreText.textContent = `${correctCount} / ${total}`;
+
+      // スコアに応じたメッセージ
+      const ratio = correctCount / total;
+      if (ratio === 1) {
+        scoreLabel.textContent = "パーフェクト！素晴らしいです！";
+      } else if (ratio >= 0.6) {
+        scoreLabel.textContent = "よくできました！";
+      } else {
+        scoreLabel.textContent = "もう一度挑戦してみましょう！";
+      }
+    }
+
+    // 「もう一度挑戦」ボタン → 最初からやり直し
+    retryBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      correctCount = 0;
+
+      quizScreen.classList.remove("hidden");
+      resultScreen.classList.remove("visible");
+
+      showQuestion();
+    });
+
+    // アプリ起動：1問目を表示
+    showQuestion();
+  </script>
+</body>
+</html>

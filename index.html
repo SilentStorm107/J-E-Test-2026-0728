@@ -134,6 +134,13 @@
       color: #fff;
     }
 
+    /* 「英文をみる」ボタン：横幅を半分にして中央配置 */
+    .btn-show-answer {
+      width: 50%;
+      margin: 0 auto;
+      display: block;
+    }
+
     .btn-success {
       background: #48bb78;
       color: #fff;
@@ -150,18 +157,15 @@
       width: 100%;
     }
 
-    /* 自己評価ボタン（横並び） */
+    /* 自己評価ボタン（縦並び・上下に余白） */
     .self-eval {
       display: none;
-      gap: 12px;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .self-eval.visible {
       display: flex;
-    }
-
-    .self-eval button {
-      flex: 1;
     }
 
     /* 結果画面 */
@@ -219,10 +223,10 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn-primary" id="showAnswerBtn">解答を見る</button>
+        <button class="btn-primary btn-show-answer" id="showAnswerBtn">英文をみる</button>
         <div class="self-eval" id="selfEval">
-          <button class="btn-success" id="gotItBtn">できた</button>
-          <button class="btn-danger" id="notGotItBtn">できなかった</button>
+          <button class="btn-success" id="gotItBtn">完璧にできた</button>
+          <button class="btn-danger" id="notGotItBtn">まだ完璧でない</button>
         </div>
       </div>
     </div>
@@ -382,7 +386,7 @@
     // アプリの状態管理
     // ========================================
     let currentIndex = 0;   // 現在の問題番号（0始まり）
-    let correctCount = 0;   // 「できた」の数
+    let correctCount = 0;   // 「完璧にできた」の数
 
     // DOM要素の取得
     const quizScreen = document.getElementById("quizScreen");
@@ -414,7 +418,7 @@
       showAnswerBtn.style.display = "block";
     }
 
-    // 「解答を見る」ボタンの処理
+    // 「英文をみる」ボタンの処理
     showAnswerBtn.addEventListener("click", () => {
       const q = QUESTIONS[currentIndex];
       englishText.textContent = q.en;
@@ -425,7 +429,7 @@
       selfEval.classList.add("visible");
     });
 
-    // 次の問題へ進む（できた / できなかった 共通）
+    // 次の問題へ進む（完璧にできた / まだ完璧でない 共通）
     function goToNext(isCorrect) {
       if (isCorrect) {
         correctCount++;

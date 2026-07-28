@@ -208,16 +208,76 @@
       margin-bottom: 32px;
     }
 
-    /* 問題画面（結果表示時は非表示） */
+    /* 問題画面（非表示時） */
     .quiz-screen.hidden {
       display: none;
+    }
+
+    /* 単元選択メニュー */
+    .menu-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .menu-screen.visible {
+      display: block;
+    }
+
+    .menu-subtitle {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    /* 単元ボタン一覧（縦並び） */
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-unit {
+      background: #667eea;
+      color: #fff;
+      width: 100%;
+    }
+
+    /* 全例文ランダム出題ボタン（メニュー最下部） */
+    .btn-random {
+      background: #764ba2;
+      color: #fff;
+      width: 100%;
+    }
+
+    /* 結果画面のボタン群 */
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-back-menu {
+      background: #fff;
+      color: #667eea;
+      border: 2px solid #667eea;
+      width: 100%;
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- 単元選択メニュー（起動時に表示） -->
+    <div class="menu-screen visible" id="menuScreen">
+      <h1>瞬間英作文トレーニング</h1>
+      <p class="menu-subtitle">単元を選んでください</p>
+      <div class="menu-buttons" id="menuButtons"></div>
+      <button class="btn-random" id="randomAllBtn">すべての例文をランダムで</button>
+    </div>
+
     <!-- 問題画面 -->
-    <div class="quiz-screen" id="quizScreen">
+    <div class="quiz-screen hidden" id="quizScreen">
       <h1>瞬間英作文トレーニング</h1>
       <p class="progress" id="progress">問題 1 / 17</p>
 
@@ -246,7 +306,10 @@
       <h2>トレーニング完了！</h2>
       <p class="score" id="scoreText"></p>
       <p class="score-label" id="scoreLabel"></p>
-      <button class="btn-retry" id="retryBtn">もう一度挑戦</button>
+      <div class="result-actions">
+        <button class="btn-retry" id="retryBtn">もう一度挑戦</button>
+        <button class="btn-back-menu" id="backMenuBtn">単元選択へ戻る</button>
+      </div>
     </div>
   </div>
 
@@ -382,23 +445,48 @@
       ]
     };
 
-    // 全単元の全問題を順番に並べた出題用配列を生成
-    const QUESTIONS = DATA.units.flatMap((unit) =>
-      unit.questions.map((q) => ({
+    // ========================================
+    // 出題用ヘルパー（DATA の中身は変更しない）
+    // ========================================
+
+    // 単元オブジェクトから出題用の問題配列を作る
+    function questionsFromUnit(unit) {
+      return unit.questions.map((q) => ({
         unitName: unit.name,
         ja: q.ja,
         en: q.en,
         source: q.source
-      }))
-    );
+      }));
+    }
+
+    // 配列をシャッフルする（Fisher-Yates）
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // 全単元の全問題をシャッフルして返す
+    function buildAllQuestionsShuffled() {
+      const all = DATA.units.flatMap((unit) => questionsFromUnit(unit));
+      return shuffleArray(all);
+    }
 
     // ========================================
     // アプリの状態管理
     // ========================================
-    let currentIndex = 0;   // 現在の問題番号（0始まり）
-    let correctCount = 0;   // 「完璧にできた」の数
+    let currentQuestions = [];       // 今回の出題リスト
+    let lastSessionQuestions = [];   // 「もう一度挑戦」用に直前セッションを保持
+    let currentIndex = 0;            // 現在の問題番号（0始まり）
+    let correctCount = 0;            // 「完璧にできた」の数
 
     // DOM要素の取得
+    const menuScreen = document.getElementById("menuScreen");
+    const menuButtons = document.getElementById("menuButtons");
+    const randomAllBtn = document.getElementById("randomAllBtn");
     const quizScreen = document.getElementById("quizScreen");
     const resultScreen = document.getElementById("resultScreen");
     const progress = document.getElementById("progress");
@@ -414,11 +502,45 @@
     const scoreText = document.getElementById("scoreText");
     const scoreLabel = document.getElementById("scoreLabel");
     const retryBtn = document.getElementById("retryBtn");
+    const backMenuBtn = document.getElementById("backMenuBtn");
+
+    // 単元選択メニューにボタンを生成する
+    function renderMenu() {
+      menuButtons.innerHTML = "";
+      DATA.units.forEach((unit) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-unit";
+        btn.textContent = unit.name;
+        btn.addEventListener("click", () => startSession(questionsFromUnit(unit)));
+        menuButtons.appendChild(btn);
+      });
+    }
+
+    // 単元選択メニューを表示する
+    function showMenu() {
+      menuScreen.classList.add("visible");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("visible");
+    }
+
+    // 出題画面を表示してセッションを開始する
+    function startSession(questions) {
+      lastSessionQuestions = questions;
+      currentQuestions = questions;
+      currentIndex = 0;
+      correctCount = 0;
+
+      menuScreen.classList.remove("visible");
+      resultScreen.classList.remove("visible");
+      quizScreen.classList.remove("hidden");
+
+      showQuestion();
+    }
 
     // 現在の問題を画面に表示する
     function showQuestion() {
-      const q = QUESTIONS[currentIndex];
-      progress.textContent = `問題 ${currentIndex + 1} / ${QUESTIONS.length}`;
+      const q = currentQuestions[currentIndex];
+      progress.textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
       unitName.textContent = q.unitName;
       japaneseText.textContent = q.ja;
 
@@ -430,7 +552,7 @@
 
     // 「英文をみる」ボタンの処理
     showAnswerBtn.addEventListener("click", () => {
-      const q = QUESTIONS[currentIndex];
+      const q = currentQuestions[currentIndex];
       englishText.textContent = q.en;
       sourceText.textContent = `出典: ${q.source}`;
 
@@ -447,7 +569,7 @@
 
       currentIndex++;
 
-      if (currentIndex >= QUESTIONS.length) {
+      if (currentIndex >= currentQuestions.length) {
         // 全問終了 → 結果画面を表示
         showResult();
       } else {
@@ -463,7 +585,7 @@
       quizScreen.classList.add("hidden");
       resultScreen.classList.add("visible");
 
-      const total = QUESTIONS.length;
+      const total = currentQuestions.length;
       scoreText.textContent = `${total}問中${correctCount}問できた`;
 
       // スコアに応じたメッセージ
@@ -477,19 +599,24 @@
       }
     }
 
-    // 「もう一度挑戦」ボタン → 最初からやり直し
+    // 「もう一度挑戦」→ 直前と同じ範囲・同じ順番でもう一度
     retryBtn.addEventListener("click", () => {
-      currentIndex = 0;
-      correctCount = 0;
-
-      quizScreen.classList.remove("hidden");
-      resultScreen.classList.remove("visible");
-
-      showQuestion();
+      startSession([...lastSessionQuestions]);
     });
 
-    // アプリ起動：1問目を表示
-    showQuestion();
+    // 「単元選択へ戻る」→ メニュー画面へ
+    backMenuBtn.addEventListener("click", () => {
+      showMenu();
+    });
+
+    // 「すべての例文をランダムで」→ 全単元をシャッフルして出題
+    randomAllBtn.addEventListener("click", () => {
+      startSession(buildAllQuestionsShuffled());
+    });
+
+    // アプリ起動：単元選択メニューを表示
+    renderMenu();
+    showMenu();
   </script>
 </body>
 </html>

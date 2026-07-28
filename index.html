@@ -134,9 +134,13 @@
       color: #fff;
     }
 
+    /* 中央配置・横幅50%のボタン（英文をみる・自己評価ボタン共通） */
+    .btn-narrow {
+      width: 50%;
+    }
+
     /* 「英文をみる」ボタン：横幅を半分にして中央配置 */
     .btn-show-answer {
-      width: 50%;
       margin: 0 auto;
       display: block;
     }
@@ -157,15 +161,21 @@
       width: 100%;
     }
 
-    /* 自己評価ボタン（縦並び・上下に余白） */
+    /* 自己評価ボタン（縦並び・上下に余白・各ボタンを中央配置） */
     .self-eval {
       display: none;
       flex-direction: column;
+      align-items: center;
       gap: 16px;
     }
 
     .self-eval.visible {
       display: flex;
+    }
+
+    /* 完璧にできた／まだ完璧でない：英文をみると同じ横幅 */
+    .self-eval .btn-narrow {
+      display: block;
     }
 
     /* 結果画面 */
@@ -223,10 +233,10 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn-primary btn-show-answer" id="showAnswerBtn">英文をみる</button>
+        <button class="btn-primary btn-narrow btn-show-answer" id="showAnswerBtn">英文をみる</button>
         <div class="self-eval" id="selfEval">
-          <button class="btn-success" id="gotItBtn">完璧にできた</button>
-          <button class="btn-danger" id="notGotItBtn">まだ完璧でない</button>
+          <button class="btn-success btn-narrow" id="gotItBtn">完璧にできた</button>
+          <button class="btn-danger btn-narrow" id="notGotItBtn">まだ完璧でない</button>
         </div>
       </div>
     </div>

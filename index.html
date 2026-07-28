@@ -52,6 +52,14 @@
       margin-bottom: 32px;
     }
 
+    /* 単元名（小さめ・淡い色の見出し） */
+    .unit-name {
+      font-size: 0.75rem;
+      color: #bbb;
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+
     .label {
       font-size: 0.75rem;
       color: #888;
@@ -173,10 +181,11 @@
     }
 
     .score {
-      font-size: 3rem;
+      font-size: 2rem;
       font-weight: 700;
       color: #333;
       margin-bottom: 8px;
+      line-height: 1.4;
     }
 
     .score-label {
@@ -196,10 +205,10 @@
     <!-- 問題画面 -->
     <div class="quiz-screen" id="quizScreen">
       <h1>瞬間英作文トレーニング</h1>
-      <p class="progress" id="progress">問題 1 / 5</p>
+      <p class="progress" id="progress">問題 1 / 17</p>
 
       <div class="question-area">
-        <p class="label">日本語</p>
+        <p class="unit-name" id="unitName"></p>
         <p class="japanese" id="japaneseText"></p>
       </div>
 
@@ -221,7 +230,7 @@
     <!-- 結果画面 -->
     <div class="result-screen" id="resultScreen">
       <h2>トレーニング完了！</h2>
-      <p class="score" id="scoreText">0 / 5</p>
+      <p class="score" id="scoreText"></p>
       <p class="score-label" id="scoreLabel"></p>
       <button class="btn-retry" id="retryBtn">もう一度挑戦</button>
     </div>
@@ -229,35 +238,145 @@
 
   <script>
     // ========================================
-    // 問題データ（ここを編集して問題を差し替え）
+    // 問題データ（単元ごとにまとめて管理）
     // ========================================
-    const QUESTIONS = [
-      {
-        japanese: "おはようございます。",
-        english: "Good morning.",
-        source: "日常会話"
-      },
-      {
-        japanese: "ありがとうございます。",
-        english: "Thank you very much.",
-        source: "日常会話"
-      },
-      {
-        japanese: "今日はいい天気ですね。",
-        english: "It's a nice day today, isn't it?",
-        source: "日常会話"
-      },
-      {
-        japanese: "駅はどこですか。",
-        english: "Where is the station?",
-        source: "旅行・道案内"
-      },
-      {
-        japanese: "私は毎日英語を勉強しています。",
-        english: "I study English every day.",
-        source: "自己紹介"
-      }
-    ];
+    const DATA = {
+      units: [
+        {
+          id: "to-infinitive-noun",
+          name: "不定詞・名詞的用法",
+          level: "中2",
+          questions: [
+            {
+              ja: "生きるべきか、死ぬべきか、それが問題だ。",
+              en: "To be, or not to be: that is the question.",
+              source: "シェイクスピア『ハムレット』",
+              original: false
+            },
+            {
+              ja: "過つは人の常、許すは神の業。",
+              en: "To err is human; to forgive, divine.",
+              source: "アレキサンダー・ポープ",
+              original: false
+            },
+            {
+              ja: "生きることは、この世で最も稀なことだ。ほとんどの人はただ存在しているにすぎない。",
+              en: "To live is the rarest thing in the world; most people exist, that is all.",
+              source: "オスカー・ワイルド",
+              original: false
+            },
+            {
+              ja: "希望を抱いて旅することは、到着することよりも良いことだ。",
+              en: "To travel hopefully is a better thing than to arrive.",
+              source: "ロバート・ルイス・スティーブンソン",
+              original: false
+            },
+            {
+              ja: "時を選ぶことは、時を節約することである。",
+              en: "To choose time is to save time.",
+              source: "フランシス・ベーコン『随筆集』",
+              original: false
+            },
+            {
+              ja: "語るべきか、黙すべきか——どちらがより賢明な道なのか。",
+              en: "To speak, or to remain silent — which is the wiser course?",
+              source: "自作（不定詞の疑問文）",
+              original: true
+            }
+          ]
+        },
+        {
+          id: "conditional-if",
+          name: "条件文（if）",
+          level: "中3",
+          questions: [
+            {
+              ja: "自分が自分の味方でないなら、誰が味方になってくれるのか。",
+              en: "If I am not for myself, who will be for me?",
+              source: "ヒレル",
+              original: false
+            },
+            {
+              ja: "両方を得られないのなら、愛されるより恐れられるほうがよい。",
+              en: "It is better to be feared than loved, if you cannot be both.",
+              source: "マキャヴェリ『君主論』",
+              original: false
+            },
+            {
+              ja: "敵を知り己を知れば、百戦しても危うくない。",
+              en: "If you know the enemy and know yourself, you need not fear the result of a hundred battles.",
+              source: "孫子『兵法』",
+              original: false
+            },
+            {
+              ja: "過ちを犯しても改めないなら、それこそが過ちである。",
+              en: "If you make a mistake and do not correct it, this is called a mistake.",
+              source: "孔子『論語』",
+              original: false
+            },
+            {
+              ja: "正しくないなら、するな。真実でないなら、言うな。",
+              en: "If it is not right, do not do it; if it is not true, do not say it.",
+              source: "マルクス・アウレリウス『自省録』",
+              original: false
+            }
+          ]
+        },
+        {
+          id: "past-perfect",
+          name: "過去完了",
+          level: "発展",
+          questions: [
+            {
+              ja: "神は、自らが造ったすべてを見た。すると、それは非常に良かった。",
+              en: "And God saw every thing that he had made, and, behold, it was very good.",
+              source: "旧約聖書「創世記」1章31節",
+              original: false
+            },
+            {
+              ja: "私は二年近く、命なきものに生命を吹き込むためだけに、懸命に働いてきた。",
+              en: "I had worked hard for nearly two years, for the sole purpose of infusing life into an inanimate body.",
+              source: "メアリー・シェリー『フランケンシュタイン』",
+              original: false
+            },
+            {
+              ja: "あまりに奇妙なことが次々と起きたので、アリスは、本当に不可能なことなどほとんどない、と思うようになっていた。",
+              en: "So many out-of-the-way things had happened lately, that Alice had begun to think that very few things indeed were really impossible.",
+              source: "ルイス・キャロル『不思議の国のアリス』",
+              original: false
+            },
+            {
+              ja: "彼が自然にそれほど強い関心を示すのを、私はそれまで一度も見たことがなかった。",
+              en: "I had never before seen him show any keen interest in natural objects.",
+              source: "コナン・ドイル『海軍条約事件』",
+              original: false
+            },
+            {
+              ja: "ああ、ずっと故郷の森にとどまり、飢えと渇きと暑さのほかは何も知らず、何も感じずにいられたなら。",
+              en: "Oh, that I had for ever remained in my native wood, nor known nor felt beyond the sensations of hunger, thirst, and heat!",
+              source: "メアリー・シェリー『フランケンシュタイン』（怪物の独白）",
+              original: false
+            },
+            {
+              ja: "出発の時が来たとき、彼はすでにすべての橋を焼き払ってしまっていたのか。",
+              en: "By the time the hour of departure came, had he already burned every bridge behind him?",
+              source: "自作（過去完了の疑問文）",
+              original: true
+            }
+          ]
+        }
+      ]
+    };
+
+    // 全単元の全問題を順番に並べた出題用配列を生成
+    const QUESTIONS = DATA.units.flatMap((unit) =>
+      unit.questions.map((q) => ({
+        unitName: unit.name,
+        ja: q.ja,
+        en: q.en,
+        source: q.source
+      }))
+    );
 
     // ========================================
     // アプリの状態管理
@@ -269,6 +388,7 @@
     const quizScreen = document.getElementById("quizScreen");
     const resultScreen = document.getElementById("resultScreen");
     const progress = document.getElementById("progress");
+    const unitName = document.getElementById("unitName");
     const japaneseText = document.getElementById("japaneseText");
     const answerArea = document.getElementById("answerArea");
     const englishText = document.getElementById("englishText");
@@ -285,7 +405,8 @@
     function showQuestion() {
       const q = QUESTIONS[currentIndex];
       progress.textContent = `問題 ${currentIndex + 1} / ${QUESTIONS.length}`;
-      japaneseText.textContent = q.japanese;
+      unitName.textContent = q.unitName;
+      japaneseText.textContent = q.ja;
 
       // 解答エリアと自己評価ボタンをリセット
       answerArea.classList.remove("visible");
@@ -296,7 +417,7 @@
     // 「解答を見る」ボタンの処理
     showAnswerBtn.addEventListener("click", () => {
       const q = QUESTIONS[currentIndex];
-      englishText.textContent = q.english;
+      englishText.textContent = q.en;
       sourceText.textContent = `出典: ${q.source}`;
 
       answerArea.classList.add("visible");
@@ -329,7 +450,7 @@
       resultScreen.classList.add("visible");
 
       const total = QUESTIONS.length;
-      scoreText.textContent = `${correctCount} / ${total}`;
+      scoreText.textContent = `${total}問中${correctCount}問できた`;
 
       // スコアに応じたメッセージ
       const ratio = correctCount / total;

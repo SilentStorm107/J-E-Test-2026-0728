@@ -30,6 +30,8 @@
       max-width: 560px;
       width: 100%;
       padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
     }
 
     h1.app-title {
@@ -73,14 +75,6 @@
       letter-spacing: 0.03em;
     }
 
-    .label {
-      font-size: 0.75rem;
-      color: #888;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-    }
-
     .japanese {
       font-size: 1.5rem;
       font-weight: 600;
@@ -88,7 +82,7 @@
       color: #222;
     }
 
-    /* 模範解答エリア（最初は非表示） */
+    /* 解答エリア（最初は非表示） */
     .answer-area {
       display: none;
       background: #f8f9ff;
@@ -325,6 +319,17 @@
       border: 2px solid #667eea;
       width: 100%;
     }
+
+    /* 全画面共通フッター（著作権表記） */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #bbb;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -354,7 +359,6 @@
       </div>
 
       <div class="answer-area" id="answerArea">
-        <p class="label">模範解答</p>
         <p class="english" id="englishText"></p>
         <p class="source" id="sourceText"></p>
       </div>
@@ -378,6 +382,8 @@
         <button class="btn-back-menu" id="backMenuBtn">単元選択へ戻る</button>
       </div>
     </div>
+
+    <footer class="app-footer">© 2026 Glatan</footer>
   </div>
 
   <script>

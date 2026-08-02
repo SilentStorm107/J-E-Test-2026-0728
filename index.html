@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>瞬間英作文トレーニング</title>
+  <title>自由に羽ばたく英作文</title>
   <style>
     /* 全体のレイアウト */
     * {
@@ -318,7 +318,7 @@
   <div class="container">
     <!-- 単元選択メニュー（起動時に表示） -->
     <div class="menu-screen visible" id="menuScreen">
-      <h1>瞬間英作文トレーニング</h1>
+      <h1>自由に羽ばたく英作文</h1>
       <p class="menu-subtitle">単元を選んでください</p>
       <div class="menu-accordion" id="menuButtons"></div>
       <button class="btn-random" id="randomAllBtn">すべての例文をランダムで</button>
@@ -326,7 +326,7 @@
 
     <!-- 問題画面 -->
     <div class="quiz-screen hidden" id="quizScreen">
-      <h1>瞬間英作文トレーニング</h1>
+      <h1>自由に羽ばたく英作文</h1>
       <p class="progress" id="progress">問題 1 / 1</p>
 
       <div class="question-area">
@@ -7035,7 +7035,7 @@
         if (!units || units.length === 0) return;
 
         const item = document.createElement("div");
-        item.className = "accordion-item open"; // 初期状態はすべて開く
+        item.className = "accordion-item"; // 初期状態はすべて閉じる
 
         const header = document.createElement("button");
         header.className = "accordion-header";
@@ -7043,7 +7043,7 @@
 
         const icon = document.createElement("span");
         icon.className = "accordion-icon";
-        icon.textContent = "▼"; // 開いている状態
+        icon.textContent = "▶"; // 閉じている状態
 
         const label = document.createElement("span");
         label.textContent = getLevelLabel(level);

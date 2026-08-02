@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>自由に羽ばたく英作文</title>
+  <title>名文で即答英会話</title>
   <style>
     /* 全体のレイアウト */
     * {
@@ -32,11 +32,24 @@
       padding: 40px 32px;
     }
 
-    h1 {
+    h1.app-title {
       text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .app-title-main {
+      display: block;
       font-size: 1.5rem;
       color: #667eea;
-      margin-bottom: 8px;
+    }
+
+    .app-title-sub {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: #888;
+      margin-top: 4px;
+      letter-spacing: 0.05em;
     }
 
     .progress {
@@ -318,7 +331,10 @@
   <div class="container">
     <!-- 単元選択メニュー（起動時に表示） -->
     <div class="menu-screen visible" id="menuScreen">
-      <h1>自由に羽ばたく英作文</h1>
+      <h1 class="app-title">
+        <span class="app-title-main">名文で即答英会話</span>
+        <span class="app-title-sub">― くちずさむ反復英作文 ―</span>
+      </h1>
       <p class="menu-subtitle">単元を選んでください</p>
       <div class="menu-accordion" id="menuButtons"></div>
       <button class="btn-random" id="randomAllBtn">すべての例文をランダムで</button>
@@ -326,7 +342,10 @@
 
     <!-- 問題画面 -->
     <div class="quiz-screen hidden" id="quizScreen">
-      <h1>自由に羽ばたく英作文</h1>
+      <h1 class="app-title">
+        <span class="app-title-main">名文で即答英会話</span>
+        <span class="app-title-sub">― くちずさむ反復英作文 ―</span>
+      </h1>
       <p class="progress" id="progress">問題 1 / 1</p>
 
       <div class="question-area">

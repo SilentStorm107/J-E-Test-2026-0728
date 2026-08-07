@@ -330,12 +330,72 @@
       letter-spacing: 0.03em;
       flex-shrink: 0;
     }
+
+    /* グラたんイラスト（飾り・画像が読み込めなくても機能に影響しない） */
+    .app-illust {
+      display: block;
+      width: min(40vw, 160px);
+      max-width: 160px;
+      height: auto;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ロゴだけ大きめ表示 */
+    .app-illust--logo {
+      width: min(80vw, 320px);
+      max-width: 320px;
+      margin-bottom: 8px;
+    }
+
+    /* タイトル画面のイラスト */
+    .menu-illusts {
+      margin-bottom: 12px;
+    }
+
+    .menu-illusts .app-illust:not(.app-illust--logo) {
+      margin-top: 8px;
+    }
+
+    /* 出題中の正誤フィードバック（自己評価直後に表示） */
+    .quiz-feedback {
+      display: none;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    /* 結果画面のイラスト */
+    .result-illust {
+      display: none;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-illust.visible {
+      display: block;
+    }
+
+    .illust-caption {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #667eea;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- 単元選択メニュー（起動時に表示） -->
     <div class="menu-screen visible" id="menuScreen">
+      <!-- タイトル画面上部のイラスト（飾り） -->
+      <div class="menu-illusts">
+        <img class="app-illust app-illust--logo" src="img/logo.png" alt="グラたんのロゴ" loading="lazy">
+        <img class="app-illust" src="img/two_shot_named.png" alt="グラたんと仲間のツーショット" loading="lazy">
+      </div>
       <h1 class="app-title">
         <span class="app-title-main">名文で即答英会話</span>
         <span class="app-title-sub">― くちずさむ反復英作文 ―</span>
@@ -364,6 +424,11 @@
       </div>
 
       <div class="btn-group">
+        <!-- 自己評価後の正誤フィードバック（飾り） -->
+        <div class="quiz-feedback" id="quizFeedback" aria-live="polite">
+          <img class="app-illust" id="quizFeedbackImg" src="img/g_yay.png" alt="" loading="lazy">
+          <p class="illust-caption" id="quizFeedbackCaption"></p>
+        </div>
         <button class="btn-primary btn-narrow btn-show-answer" id="showAnswerBtn">英文をみる</button>
         <div class="self-eval" id="selfEval">
           <button class="btn-success btn-narrow" id="gotItBtn">完璧にできた</button>
@@ -374,6 +439,11 @@
 
     <!-- 結果画面 -->
     <div class="result-screen" id="resultScreen">
+      <!-- スコアに応じたイラスト（飾り） -->
+      <div class="result-illust" id="resultIllust">
+        <img class="app-illust" id="resultIllustImg" src="img/g_nice.png" alt="" loading="lazy">
+        <p class="illust-caption" id="resultIllustCaption"></p>
+      </div>
       <h2>トレーニング完了！</h2>
       <p class="score" id="scoreText"></p>
       <p class="score-label" id="scoreLabel"></p>
@@ -7023,6 +7093,15 @@
     const scoreLabel = document.getElementById("scoreLabel");
     const retryBtn = document.getElementById("retryBtn");
     const backMenuBtn = document.getElementById("backMenuBtn");
+    const quizFeedback = document.getElementById("quizFeedback");
+    const quizFeedbackImg = document.getElementById("quizFeedbackImg");
+    const quizFeedbackCaption = document.getElementById("quizFeedbackCaption");
+    const resultIllust = document.getElementById("resultIllust");
+    const resultIllustImg = document.getElementById("resultIllustImg");
+    const resultIllustCaption = document.getElementById("resultIllustCaption");
+
+    // 自己評価後フィードバックの表示時間（ミリ秒・飾り用）
+    const FEEDBACK_DISPLAY_MS = 600;
 
     // ========================================
     // 単元選択メニュー（レベル別アコーディオン）
@@ -7104,6 +7183,7 @@
       menuScreen.classList.add("visible");
       quizScreen.classList.add("hidden");
       resultScreen.classList.remove("visible");
+      resultIllust.classList.remove("visible");
     }
 
     // 出題画面を表示してセッションを開始する
@@ -7130,7 +7210,10 @@
       // 解答エリアと自己評価ボタンをリセット
       answerArea.classList.remove("visible");
       selfEval.classList.remove("visible");
+      quizFeedback.classList.remove("visible");
       showAnswerBtn.style.display = "block";
+      gotItBtn.disabled = false;
+      notGotItBtn.disabled = false;
     }
 
     // 「英文をみる」ボタンの処理
@@ -7144,20 +7227,41 @@
       selfEval.classList.add("visible");
     });
 
+    // 自己評価後に正誤フィードバックのイラストを表示する（飾り）
+    function showQuizFeedback(isCorrect) {
+      if (isCorrect) {
+        quizFeedbackImg.src = "img/g_yay.png";
+        quizFeedbackImg.alt = "グラたんが喜んでいる";
+        quizFeedbackCaption.textContent = "";
+      } else {
+        quizFeedbackImg.src = "img/g_donmai.png";
+        quizFeedbackImg.alt = "グラたんが励ましている";
+        quizFeedbackCaption.textContent = "どんまい！";
+      }
+      quizFeedback.classList.add("visible");
+    }
+
     // 次の問題へ進む（完璧にできた / まだ完璧でない 共通）
     function goToNext(isCorrect) {
-      if (isCorrect) {
-        correctCount++;
-      }
+      gotItBtn.disabled = true;
+      notGotItBtn.disabled = true;
+      selfEval.classList.remove("visible");
+      showQuizFeedback(isCorrect);
 
-      currentIndex++;
+      setTimeout(() => {
+        quizFeedback.classList.remove("visible");
+        if (isCorrect) {
+          correctCount++;
+        }
 
-      if (currentIndex >= currentQuestions.length) {
-        // 全問終了 → 結果画面を表示
-        showResult();
-      } else {
-        showQuestion();
-      }
+        currentIndex++;
+
+        if (currentIndex >= currentQuestions.length) {
+          showResult();
+        } else {
+          showQuestion();
+        }
+      }, FEEDBACK_DISPLAY_MS);
     }
 
     gotItBtn.addEventListener("click", () => goToNext(true));
@@ -7171,15 +7275,19 @@
       const total = currentQuestions.length;
       scoreText.textContent = `${total}問中${correctCount}問できた`;
 
-      // スコアに応じたメッセージ
-      const ratio = correctCount / total;
-      if (ratio === 1) {
-        scoreLabel.textContent = "パーフェクト！素晴らしいです！";
-      } else if (ratio >= 0.6) {
-        scoreLabel.textContent = "よくできました！";
+      // 8問以上（10問単元）または正答率80%以上で「やるねえ！」、それ以外は「おつかれさま」
+      const isNice = total <= 10 ? correctCount >= 8 : correctCount / total >= 0.8;
+      if (isNice) {
+        resultIllustImg.src = "img/g_nice.png";
+        resultIllustImg.alt = "グラたんが褒めている";
+        resultIllustCaption.textContent = "やるねえ！";
       } else {
-        scoreLabel.textContent = "もう一度挑戦してみましょう！";
+        resultIllustImg.src = "img/g_tired.png";
+        resultIllustImg.alt = "グラたんが労わっている";
+        resultIllustCaption.textContent = "おつかれさま";
       }
+      resultIllust.classList.add("visible");
+      scoreLabel.textContent = "";
     }
 
     // 「もう一度挑戦」→ 直前と同じ範囲・同じ順番でもう一度

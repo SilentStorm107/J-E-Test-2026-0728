@@ -385,6 +385,13 @@
       color: #667eea;
       margin-top: 8px;
     }
+
+    /* 判定表示中の「次へ」案内 */
+    .feedback-hint {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -428,6 +435,7 @@
         <div class="quiz-feedback" id="quizFeedback" aria-live="polite">
           <img class="app-illust" id="quizFeedbackImg" src="img/g_yay.png" alt="" loading="lazy">
           <p class="illust-caption" id="quizFeedbackCaption"></p>
+          <p class="feedback-hint" id="quizFeedbackHint">タップで次へ</p>
         </div>
         <button class="btn-primary btn-narrow btn-show-answer" id="showAnswerBtn">英文をみる</button>
         <div class="self-eval" id="selfEval">
@@ -7072,6 +7080,7 @@
     let lastSessionQuestions = [];   // 「もう一度挑戦」用に直前セッションを保持
     let currentIndex = 0;            // 現在の問題番号（0始まり）
     let correctCount = 0;            // 「完璧にできた」の数
+    let pendingCorrect = null;       // 判定表示中: true/false、待機中でなければ null
 
     // DOM要素の取得
     const menuScreen = document.getElementById("menuScreen");
@@ -7099,9 +7108,6 @@
     const resultIllust = document.getElementById("resultIllust");
     const resultIllustImg = document.getElementById("resultIllustImg");
     const resultIllustCaption = document.getElementById("resultIllustCaption");
-
-    // 自己評価後フィードバックの表示時間（ミリ秒・飾り用）
-    const FEEDBACK_DISPLAY_MS = 600;
 
     // ========================================
     // 単元選択メニュー（レベル別アコーディオン）
@@ -7184,6 +7190,7 @@
       quizScreen.classList.add("hidden");
       resultScreen.classList.remove("visible");
       resultIllust.classList.remove("visible");
+      pendingCorrect = null;
     }
 
     // 出題画面を表示してセッションを開始する
@@ -7211,13 +7218,15 @@
       answerArea.classList.remove("visible");
       selfEval.classList.remove("visible");
       quizFeedback.classList.remove("visible");
+      pendingCorrect = null;
       showAnswerBtn.style.display = "block";
       gotItBtn.disabled = false;
       notGotItBtn.disabled = false;
     }
 
     // 「英文をみる」ボタンの処理
-    showAnswerBtn.addEventListener("click", () => {
+    showAnswerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       const q = currentQuestions[currentIndex];
       englishText.textContent = q.en;
       sourceText.textContent = `出典: ${q.source}`;
@@ -7241,31 +7250,61 @@
       quizFeedback.classList.add("visible");
     }
 
+    // 判定表示中に利用者操作で次へ進む
+    function advanceFromFeedback() {
+      if (pendingCorrect === null) return;
+
+      const isCorrect = pendingCorrect;
+      pendingCorrect = null;
+      quizFeedback.classList.remove("visible");
+
+      if (isCorrect) {
+        correctCount++;
+      }
+
+      currentIndex++;
+
+      if (currentIndex >= currentQuestions.length) {
+        showResult();
+      } else {
+        showQuestion();
+      }
+    }
+
     // 次の問題へ進む（完璧にできた / まだ完璧でない 共通）
     function goToNext(isCorrect) {
       gotItBtn.disabled = true;
       notGotItBtn.disabled = true;
       selfEval.classList.remove("visible");
       showQuizFeedback(isCorrect);
-
-      setTimeout(() => {
-        quizFeedback.classList.remove("visible");
-        if (isCorrect) {
-          correctCount++;
-        }
-
-        currentIndex++;
-
-        if (currentIndex >= currentQuestions.length) {
-          showResult();
-        } else {
-          showQuestion();
-        }
-      }, FEEDBACK_DISPLAY_MS);
+      pendingCorrect = isCorrect;
     }
 
-    gotItBtn.addEventListener("click", () => goToNext(true));
-    notGotItBtn.addEventListener("click", () => goToNext(false));
+    gotItBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToNext(true);
+    });
+    notGotItBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToNext(false);
+    });
+
+    // 判定表示中：画面タップで次へ（ボタン・リンクは除外）
+    quizScreen.addEventListener("click", (e) => {
+      if (pendingCorrect === null) return;
+      if (e.target.closest("button, a, input, select, textarea, label")) return;
+      advanceFromFeedback();
+    });
+
+    // 判定表示中：Space / Enter でも次へ
+    document.addEventListener("keydown", (e) => {
+      if (pendingCorrect === null) return;
+      if (quizScreen.classList.contains("hidden")) return;
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        advanceFromFeedback();
+      }
+    });
 
     // 結果画面を表示する
     function showResult() {
